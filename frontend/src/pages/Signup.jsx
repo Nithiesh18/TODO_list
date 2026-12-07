@@ -46,7 +46,7 @@ function Signup() {
     try {
       setLoading(true);
 
-      await api.post("/auth/signup", {
+      await api.post("/api/auth/signup", {
         username,
         password: form.password,
       });

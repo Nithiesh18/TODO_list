@@ -21,7 +21,7 @@ function Login() {
     try {
       setLoading(true);
 
-      const response = await api.post("/auth/login", {
+      const response = await api.post("/api/auth/login", {
         username: username.trim(),
         password,
       });
