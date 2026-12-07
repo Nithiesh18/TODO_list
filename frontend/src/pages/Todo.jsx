@@ -1,3 +1,5 @@
+
+
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -22,11 +24,12 @@ function Todo() {
     navigate("/login", { replace: true });
   }, [navigate]);
 
+  // Fetch all todos
   const fetchTodos = useCallback(async () => {
     try {
       setError("");
 
-      const response = await api.get("/todos");
+      const response = await api.get("/api/todos");
       setTodos(response.data);
     } catch (err) {
       if (err.response?.status === 401) {
@@ -49,12 +52,13 @@ function Todo() {
     fetchTodos();
   }, [navigate, fetchTodos]);
 
+  // Add a new todo
   const addTodo = async (title) => {
     try {
       setAdding(true);
       setError("");
 
-      const response = await api.post("/todos", { title });
+      const response = await api.post("/api/todos", { title });
 
       setTodos((current) => [response.data, ...current]);
       return true;
@@ -71,6 +75,7 @@ function Todo() {
     }
   };
 
+  // Update checkbox status
   const toggleTodo = async (todo) => {
     if (busyIds.includes(todo._id)) return;
 
@@ -78,7 +83,7 @@ function Todo() {
     setError("");
 
     try {
-      const response = await api.put(`/todos/${todo._id}`, {
+      const response = await api.put(`/api/todos/${todo._id}`, {
         completed: !todo.completed,
       });
 
@@ -101,6 +106,7 @@ function Todo() {
     }
   };
 
+  // Delete a todo
   const deleteTodo = async (id) => {
     if (busyIds.includes(id)) return;
 
@@ -108,9 +114,11 @@ function Todo() {
     setError("");
 
     try {
-      await api.delete(`/todos/${id}`);
+      await api.delete(`/api/todos/${id}`);
 
-      setTodos((current) => current.filter((todo) => todo._id !== id));
+      setTodos((current) =>
+        current.filter((todo) => todo._id !== id)
+      );
     } catch (err) {
       if (err.response?.status === 401) {
         logout();
@@ -119,11 +127,15 @@ function Todo() {
 
       setError("Couldn't delete the task. Please try again.");
     } finally {
-      setBusyIds((current) => current.filter((item) => item !== id));
+      setBusyIds((current) =>
+        current.filter((item) => item !== id)
+      );
     }
   };
 
-  const completedCount = todos.filter((todo) => todo.completed).length;
+  const completedCount = todos.filter(
+    (todo) => todo.completed
+  ).length;
 
   const filteredTodos = todos.filter((todo) => {
     if (filter === "active") return !todo.completed;
@@ -182,8 +194,12 @@ function Todo() {
           {error && (
             <div className="error-message" role="alert">
               {error}
+
               {error.includes("load") && (
-                <button className="text-button" onClick={fetchTodos}>
+                <button
+                  className="text-button"
+                  onClick={fetchTodos}
+                >
                   Retry
                 </button>
               )}
@@ -194,7 +210,11 @@ function Todo() {
             {["all", "active", "completed"].map((item) => (
               <button
                 key={item}
-                className={filter === item ? "filter-tab selected" : "filter-tab"}
+                className={
+                  filter === item
+                    ? "filter-tab selected"
+                    : "filter-tab"
+                }
                 onClick={() => setFilter(item)}
               >
                 {item.charAt(0).toUpperCase() + item.slice(1)}
@@ -203,15 +223,19 @@ function Todo() {
           </div>
 
           {loading ? (
-            <div className="empty-state">Loading your tasks...</div>
+            <div className="empty-state">
+              Loading your tasks...
+            </div>
           ) : filteredTodos.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">✓</div>
+
               <h3>
                 {filter === "all"
                   ? "Your list is ready"
                   : `No ${filter} tasks`}
               </h3>
+
               <p>
                 {filter === "all"
                   ? "Add your first task above and get started."
@@ -231,7 +255,6 @@ function Todo() {
               ))}
             </div>
           )}
-          
         </section>
 
         <p className="dashboard-footer">
